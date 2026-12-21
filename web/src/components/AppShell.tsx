@@ -17,9 +17,7 @@ import {
   Unlock,
   Bell,
   BellRing,
-  Download,
-  PanelLeftClose,
-  PanelLeftOpen
+  Download
 } from 'lucide-react';
 import type { ConnectivityMode } from '../types';
 import type { AppNotificationItem } from '../lib/notifications';
@@ -124,7 +122,16 @@ export function AppShell({
     <div className="layout">
       <aside className={`sidebar ${open ? 'open' : ''} ${collapsed ? 'collapsed' : ''}`}>
         <div style={{ display: 'flex', justifyContent: collapsed ? 'center' : 'space-between', alignItems: 'center', gap: 6 }}>
-          <Link to="/" className="brand" onClick={() => setOpen(false)} style={collapsed ? { marginBottom: 14, justifyContent: 'center' } : undefined}>
+          <Link
+            to="/"
+            className="brand"
+            onClick={() => {
+              setOpen(false);
+              if (collapsed) toggleCollapsed();
+            }}
+            style={collapsed ? { marginBottom: 14, justifyContent: 'center' } : undefined}
+            title={collapsed ? 'Expand sidebar' : 'KavachAI Dashboard'}
+          >
             <div className="brand-mark"><Activity size={19} /></div>
             {!collapsed && (
               <div>
@@ -133,16 +140,20 @@ export function AppShell({
               </div>
             )}
           </Link>
-          <button
-            className="btn btn-sm desktop-only"
-            onClick={toggleCollapsed}
-            aria-label={collapsed ? 'Expand sidebar' : 'Minimize sidebar'}
-            title={collapsed ? 'Expand sidebar' : 'Minimize sidebar'}
-            style={{ padding: '5px 7px', marginBottom: collapsed ? 14 : 20 }}
-          >
-            {collapsed ? <PanelLeftOpen size={15} /> : <PanelLeftClose size={15} />}
-          </button>
-          <button className="btn btn-sm mobile-only" onClick={() => setOpen(false)}><X size={15} /></button>
+          {!collapsed && (
+            <button
+              className="btn btn-sm"
+              onClick={() => {
+                setOpen(false);
+                toggleCollapsed();
+              }}
+              aria-label="Minimize sidebar"
+              title="Minimize sidebar"
+              style={{ padding: '5px 7px', marginBottom: 20 }}
+            >
+              <X size={15} />
+            </button>
+          )}
         </div>
 
         {!collapsed && <div className="nav-label">Menu</div>}
