@@ -65,9 +65,9 @@ export function AppShell({
   const unreadCount = notifHistory.filter((n) => !n.read).length;
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
     try {
-      return localStorage.getItem('kavach_ai_theme') === 'light' ? 'light' : 'dark';
+      return localStorage.getItem('kavach_ai_theme') === 'dark' ? 'dark' : 'light';
     } catch {
-      return 'dark';
+      return 'light';
     }
   });
 

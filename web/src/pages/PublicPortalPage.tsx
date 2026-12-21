@@ -225,7 +225,7 @@ export function PublicPortalPage({
               <div className="safe-zone-box">
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 10 }}>
                   <div style={{ flex: 1, minWidth: 220 }}>
-                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontWeight: 800, fontSize: 13.5, color: 'var(--emerald)' }}>
+                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontWeight: 800, fontSize: 13.5, color: '#000000' }}>
                       <Navigation size={15} /> Safest Nearby Area: {safeGuidance.directionLabel}
                     </div>
                     <p style={{ margin: '5px 0 0', fontSize: 13, color: 'var(--text)' }}>
