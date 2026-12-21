@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { NavLink, Link } from 'react-router-dom';
 import {
   Activity,
+  LayoutGrid,
   ShieldCheck,
   Radio,
   Menu,
@@ -82,7 +83,8 @@ export function AppShell({
   const toggleTheme = () => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
 
   const links = [
-    { to: '/', label: 'Alerts & Status', icon: <ShieldCheck size={16} />, end: true },
+    { to: '/', label: 'Dashboard', icon: <LayoutGrid size={16} />, end: true },
+    { to: '/alerts', label: 'Alerts & Status', icon: <ShieldCheck size={16} /> },
     {
       to: '/coordinator',
       label: 'Gov India Portal',

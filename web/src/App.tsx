@@ -23,6 +23,7 @@ import { buildNodesFromSectors, connectBleNode, disconnectBleNode, pickTransport
 import { AppShell } from './components/AppShell';
 import { QrModal } from './components/QrModal';
 import { PublicPortalPage } from './pages/PublicPortalPage';
+import { UserDashboardPage } from './pages/UserDashboardPage';
 import { CoordinatorPortalPage } from './pages/CoordinatorPortalPage';
 import { MeshPage } from './pages/MeshPage';
 import { CoordinatorLogin } from './components/CoordinatorLogin';
@@ -424,8 +425,9 @@ export default function App() {
       onMarkAllNotifRead={() => setNotifHistory((p) => p.map((n) => ({ ...n, read: true })))}
     >
       <Routes>
+        <Route path="/" element={<UserDashboardPage isCoordinatorAuthed={Boolean(coordSession)} />} />
         <Route
-          path="/"
+          path="/alerts"
           element={
             <PublicPortalPage
               location={location}
@@ -441,7 +443,7 @@ export default function App() {
             />
           }
         />
-        <Route path="/public" element={<Navigate to="/" replace />} />
+        <Route path="/public" element={<Navigate to="/alerts" replace />} />
         <Route
           path="/coordinator"
           element={
