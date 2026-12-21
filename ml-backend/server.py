@@ -208,6 +208,7 @@ class KavachHandler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    host, port = "127.0.0.1", 8000
+    host = os.environ.get("HOST", "0.0.0.0")
+    port = int(os.environ.get("PORT", "8000"))
     print(f"KavachAI Python ML Server listening on http://{host}:{port}")
     ThreadingHTTPServer((host, port), KavachHandler).serve_forever()
