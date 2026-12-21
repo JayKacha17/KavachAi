@@ -1,8 +1,12 @@
 import { Link } from 'react-router-dom';
-import { ShieldAlert, Landmark, Radio, ArrowRight, Lock } from 'lucide-react';
+import { ShieldAlert, Landmark, Radio, ArrowRight, Lock, MapPin } from 'lucide-react';
+import type { AnalysisResult, MeshPacket } from '../types';
+import { AreaRiskMap } from '../components/AreaRiskMap';
 
 interface UserDashboardPageProps {
   isCoordinatorAuthed: boolean;
+  analysis: AnalysisResult | null;
+  packets: MeshPacket[];
 }
 
 const DESTINATIONS = [
@@ -35,15 +39,15 @@ const DESTINATIONS = [
   }
 ] as const;
 
-export function UserDashboardPage({ isCoordinatorAuthed }: UserDashboardPageProps) {
+export function UserDashboardPage({ isCoordinatorAuthed, analysis, packets }: UserDashboardPageProps) {
   return (
-    <div className="stack-lg fade-up" style={{ maxWidth: 920, margin: '18px auto 0' }}>
+    <div className="stack-lg fade-up" style={{ maxWidth: 960, margin: '12px auto 0' }}>
       <div style={{ textAlign: 'center', marginBottom: 4 }}>
         <h1 className="page-title" style={{ fontSize: 'clamp(24px, 3.2vw, 32px)' }}>
           KavachAI Dashboard
         </h1>
         <p className="subtitle" style={{ fontSize: 14 }}>
-          Choose a page to continue.
+          Choose a page to continue or inspect live predicted area alerts on the map.
         </p>
       </div>
 
@@ -77,6 +81,40 @@ export function UserDashboardPage({ isCoordinatorAuthed }: UserDashboardPageProp
             </Link>
           );
         })}
+      </div>
+
+      {/* Live Predicted Area & Alert Map Division */}
+      <div className="card fade-up">
+        <div className="card-head">
+          <div>
+            <h2 className="card-title"><MapPin size={17} /> Predicted Area &amp; Alert Map</h2>
+            <div className="tiny">
+              {analysis
+                ? `${analysis.location.label} — tap any sector circle for predicted hazard %, AQI, rain & active alerts`
+                : 'Select a location under Alerts & Climate Status to display live predicted sectors on the map'}
+            </div>
+          </div>
+          <div className="btn-row" style={{ gap: 6 }}>
+            <span className="chip ok" style={{ fontSize: 10 }}>LOW</span>
+            <span className="chip warn" style={{ fontSize: 10 }}>ELEVATED</span>
+            <span className="chip crit" style={{ fontSize: 10 }}>CRITICAL</span>
+          </div>
+        </div>
+
+        {analysis ? (
+          <AreaRiskMap analysis={analysis} packets={packets} />
+        ) : (
+          <div className="empty" style={{ padding: 24 }}>
+            <MapPin size={22} style={{ marginBottom: 6 }} />
+            <div style={{ fontWeight: 700, fontSize: 14 }}>No Location Selected Yet</div>
+            <p className="muted" style={{ margin: '4px 0 12px' }}>
+              Open Alerts &amp; Climate Status to allow GPS or search any city, and the map will populate automatically.
+            </p>
+            <Link to="/alerts" className="btn btn-primary btn-sm">
+              Open Alerts &amp; Pick Location <ArrowRight size={13} />
+            </Link>
+          </div>
+        )}
       </div>
     </div>
   );

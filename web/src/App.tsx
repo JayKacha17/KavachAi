@@ -425,7 +425,16 @@ export default function App() {
       onMarkAllNotifRead={() => setNotifHistory((p) => p.map((n) => ({ ...n, read: true })))}
     >
       <Routes>
-        <Route path="/" element={<UserDashboardPage isCoordinatorAuthed={Boolean(coordSession)} />} />
+        <Route
+          path="/"
+          element={
+            <UserDashboardPage
+              isCoordinatorAuthed={Boolean(coordSession)}
+              analysis={analysis}
+              packets={packets}
+            />
+          }
+        />
         <Route
           path="/alerts"
           element={
