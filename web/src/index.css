@@ -112,6 +112,19 @@ button, input, select, textarea { font: inherit; color: inherit; }
   color: var(--white);
   border-right: 2px solid var(--black);
   z-index: 60;
+  transition: width 0.18s ease, padding 0.18s ease;
+}
+.sidebar.collapsed {
+  width: 72px;
+  padding: 16px 10px;
+}
+.sidebar.collapsed .side-link {
+  justify-content: center;
+  padding: 10px 8px;
+}
+.desktop-only { display: inline-flex; }
+@media (max-width: 960px) {
+  .desktop-only { display: none; }
 }
 
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--white); margin-bottom: 20px; padding: 0 4px; }

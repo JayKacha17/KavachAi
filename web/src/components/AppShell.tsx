@@ -17,7 +17,9 @@ import {
   Unlock,
   Bell,
   BellRing,
-  Download
+  Download,
+  PanelLeftClose,
+  PanelLeftOpen
 } from 'lucide-react';
 import type { ConnectivityMode } from '../types';
 import type { AppNotificationItem } from '../lib/notifications';
@@ -61,8 +63,27 @@ export function AppShell({
   children
 }: AppShellProps) {
   const [open, setOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('kavach_ai_sidebar_collapsed') === '1';
+    } catch {
+      return false;
+    }
+  });
   const [notifOpen, setNotifOpen] = useState(false);
   const unreadCount = notifHistory.filter((n) => !n.read).length;
+
+  const toggleCollapsed = () => {
+    setCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('kavach_ai_sidebar_collapsed', next ? '1' : '0');
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  };
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
     try {
       return localStorage.getItem('kavach_ai_theme') === 'light' ? 'light' : 'dark';
@@ -101,51 +122,65 @@ export function AppShell({
 
   return (
     <div className="layout">
-      <aside className={`sidebar ${open ? 'open' : ''}`}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Link to="/" className="brand" onClick={() => setOpen(false)}>
+      <aside className={`sidebar ${open ? 'open' : ''} ${collapsed ? 'collapsed' : ''}`}>
+        <div style={{ display: 'flex', justifyContent: collapsed ? 'center' : 'space-between', alignItems: 'center', gap: 6 }}>
+          <Link to="/" className="brand" onClick={() => setOpen(false)} style={collapsed ? { marginBottom: 14, justifyContent: 'center' } : undefined}>
             <div className="brand-mark"><Activity size={19} /></div>
-            <div>
-              <div className="brand-title">KavachAI</div>
-              <div className="brand-sub">Verified Safety &amp; Weather</div>
-            </div>
+            {!collapsed && (
+              <div>
+                <div className="brand-title">KavachAI</div>
+                <div className="brand-sub">Verified Safety &amp; Weather</div>
+              </div>
+            )}
           </Link>
+          <button
+            className="btn btn-sm desktop-only"
+            onClick={toggleCollapsed}
+            aria-label={collapsed ? 'Expand sidebar' : 'Minimize sidebar'}
+            title={collapsed ? 'Expand sidebar' : 'Minimize sidebar'}
+            style={{ padding: '5px 7px', marginBottom: collapsed ? 14 : 20 }}
+          >
+            {collapsed ? <PanelLeftOpen size={15} /> : <PanelLeftClose size={15} />}
+          </button>
           <button className="btn btn-sm mobile-only" onClick={() => setOpen(false)}><X size={15} /></button>
         </div>
 
-        <div className="nav-label">Menu</div>
+        {!collapsed && <div className="nav-label">Menu</div>}
         <nav className="side-nav">
           {links.map((l) => (
             <NavLink
               key={l.to}
               to={l.to}
               end={l.end}
+              title={l.label}
               onClick={() => setOpen(false)}
               className={({ isActive }) => `side-link ${isActive ? 'active' : ''}`}
             >
-              <span className="side-link-left">{l.icon}<span>{l.label}</span></span>
-              {l.badge && <span className="badge-num">{l.badge}</span>}
-              {l.pill && <span className="chip ok" style={{ fontSize: 10, padding: '1px 6px' }}>{l.pill}</span>}
+              <span className="side-link-left">{l.icon}{!collapsed && <span>{l.label}</span>}</span>
+              {!collapsed && l.badge && <span className="badge-num">{l.badge}</span>}
+              {!collapsed && l.pill && <span className="chip ok" style={{ fontSize: 10, padding: '1px 6px' }}>{l.pill}</span>}
             </NavLink>
           ))}
         </nav>
 
-        <div className="side-card">
-          <div className="tiny" style={{ fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-            Data Status
+        {!collapsed && (
+          <div className="side-card">
+            <div className="tiny" style={{ fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+              Data Status
+            </div>
+            <div style={{ marginTop: 6, display: 'flex', alignItems: 'center', gap: 6, fontSize: 12.5, fontWeight: 700 }}>
+              <ShieldCheck size={14} color={mode === 'ONLINE' ? '#10b981' : '#f59e0b'} />
+              <span>{mode === 'ONLINE' ? 'Live Verified Data' : 'Offline Cached Data'}</span>
+            </div>
+            <div className="tiny" style={{ marginTop: 3 }}>
+              Only approved, verified alerts are displayed.
+            </div>
+            <div style={{ height: 1, background: 'var(--border)', margin: '9px 0' }} />
+            <div className="tiny mono" style={{ display: 'flex', justifyContent: 'space-between' }}>
+              <span>Device</span><span>{alias}</span>
+            </div>
           </div>
-          <div style={{ marginTop: 6, display: 'flex', alignItems: 'center', gap: 6, fontSize: 12.5, fontWeight: 700 }}>
-            <ShieldCheck size={14} color={mode === 'ONLINE' ? '#10b981' : '#f59e0b'} />
-            <span>{mode === 'ONLINE' ? 'Live Verified Data' : 'Offline Cached Data'}</span>
-          </div>
-          <div className="tiny" style={{ marginTop: 3 }}>
-            Only approved, verified alerts are displayed.
-          </div>
-          <div style={{ height: 1, background: 'var(--border)', margin: '9px 0' }} />
-          <div className="tiny mono" style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <span>Device</span><span>{alias}</span>
-          </div>
-        </div>
+        )}
       </aside>
       {open && <div className="backdrop" onClick={() => setOpen(false)} />}
 
