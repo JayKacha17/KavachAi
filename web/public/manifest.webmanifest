@@ -1,0 +1,21 @@
+{
+  "id": "/",
+  "name": "KavachAI — Verified Safety & Forecasts",
+  "short_name": "KavachAI",
+  "description": "Installable web application for live weather forecasts, NDMA SACHET alerts, verified emergency broadcasts, and offline mesh relay.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#09111f",
+  "theme_color": "#09111f",
+  "categories": ["weather", "utilities", "lifestyle"],
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
