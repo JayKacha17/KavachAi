@@ -382,7 +382,9 @@ th { color: var(--text); font-size: 11px; text-transform: uppercase; letter-spac
   margin-top: 14px; padding: 14px; border-radius: 12px;
   background: var(--sage); color: var(--black); border: 2px solid var(--black); box-shadow: var(--shadow-sm);
 }
-.sector-detail .tiny,
+.sector-detail > .card-head .tiny { color: var(--charcoal); }
+.sector-detail .metric-box { color: var(--text); }
+.sector-detail .metric-box .tiny { color: var(--dim); }
 .safe-zone-box .tiny { color: var(--charcoal); }
 
 /* Weather & Active Events Division */
