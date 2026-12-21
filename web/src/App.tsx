@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import type {
   AnalysisResult,
@@ -21,14 +21,15 @@ import { fetchIndiaOverview, loadCachedIndiaOverview } from './lib/indiaService'
 import { computeSafeZoneGuidance } from './lib/safeZone';
 import { buildNodesFromSectors, connectBleNode, disconnectBleNode, pickTransport, sendBlePacket, simulateDynamicFlood, syncWifiHub } from './lib/transports';
 import { AppShell } from './components/AppShell';
-import { QrModal } from './components/QrModal';
-import { PublicPortalPage } from './pages/PublicPortalPage';
 import { UserDashboardPage } from './pages/UserDashboardPage';
-import { CoordinatorPortalPage } from './pages/CoordinatorPortalPage';
-import { MeshPage } from './pages/MeshPage';
 import { CoordinatorLogin } from './components/CoordinatorLogin';
-import { InstallAppModal } from './components/InstallAppModal';
 import { InstantAlertsStack } from './components/NotificationCenter';
+
+const PublicPortalPage = lazy(() => import('./pages/PublicPortalPage').then((m) => ({ default: m.PublicPortalPage })));
+const CoordinatorPortalPage = lazy(() => import('./pages/CoordinatorPortalPage').then((m) => ({ default: m.CoordinatorPortalPage })));
+const MeshPage = lazy(() => import('./pages/MeshPage').then((m) => ({ default: m.MeshPage })));
+const QrModal = lazy(() => import('./components/QrModal').then((m) => ({ default: m.QrModal })));
+const InstallAppModal = lazy(() => import('./components/InstallAppModal').then((m) => ({ default: m.InstallAppModal })));
 import { loadStoredSession, logoutCoordinator, type CoordinatorSession } from './lib/auth';
 import {
   getBrowserNotificationPermission,
@@ -207,7 +208,6 @@ export default function App() {
   useEffect(() => {
     let active = true;
     void checkPythonMlHealth().then((h) => active && setCanRetrain(h.online));
-    void fetchIndiaOverview().then((d) => active && d && setIndiaOverview(d));
     (async () => {
       const [sp, sl, sLoc, sAna] = await Promise.all([
         loadPackets(),
@@ -424,7 +424,8 @@ export default function App() {
       onEnableBrowserNotif={() => void handleEnableBrowserNotif()}
       onMarkAllNotifRead={() => setNotifHistory((p) => p.map((n) => ({ ...n, read: true })))}
     >
-      <Routes>
+      <Suspense fallback={<div className="card" style={{ padding: 24, textAlign: 'center' }}>Loading…</div>}>
+        <Routes>
         <Route
           path="/"
           element={
@@ -588,16 +589,18 @@ export default function App() {
           }
         />
         <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-      {qrPacket && <QrModal packet={qrPacket} onClose={() => setQrPacket(null)} />}
-      {installModalOpen && (
-        <InstallAppModal
-          canPromptNative={Boolean(installPrompt)}
-          isStandalone={isStandalone}
-          onTriggerInstall={() => void handleTriggerInstall()}
-          onClose={() => setInstallModalOpen(false)}
-        />
-      )}
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+        {qrPacket && <QrModal packet={qrPacket} onClose={() => setQrPacket(null)} />}
+        {installModalOpen && (
+          <InstallAppModal
+            canPromptNative={Boolean(installPrompt)}
+            isStandalone={isStandalone}
+            onTriggerInstall={() => void handleTriggerInstall()}
+            onClose={() => setInstallModalOpen(false)}
+          />
+        )}
+      </Suspense>
       <InstantAlertsStack
         items={instantAlerts}
         onDismiss={(id) => setInstantAlerts((prev) => prev.filter((x) => x.id !== id))}

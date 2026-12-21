@@ -1,7 +1,9 @@
+import { lazy, Suspense } from 'react';
 import { Link } from 'react-router-dom';
 import { ShieldAlert, Landmark, Radio, ArrowRight, Lock, MapPin } from 'lucide-react';
 import type { AnalysisResult, MeshPacket } from '../types';
-import { AreaRiskMap } from '../components/AreaRiskMap';
+
+const AreaRiskMap = lazy(() => import('../components/AreaRiskMap').then((m) => ({ default: m.AreaRiskMap })));
 
 interface UserDashboardPageProps {
   isCoordinatorAuthed: boolean;
@@ -102,7 +104,9 @@ export function UserDashboardPage({ isCoordinatorAuthed, analysis, packets }: Us
         </div>
 
         {analysis ? (
-          <AreaRiskMap analysis={analysis} packets={packets} />
+          <Suspense fallback={<div className="empty" style={{ padding: 24 }}>Loading map…</div>}>
+            <AreaRiskMap analysis={analysis} packets={packets} />
+          </Suspense>
         ) : (
           <div className="empty" style={{ padding: 24 }}>
             <MapPin size={22} style={{ marginBottom: 6 }} />
