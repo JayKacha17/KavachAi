@@ -65,9 +65,9 @@ export function AppShell({
   const unreadCount = notifHistory.filter((n) => !n.read).length;
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
     try {
-      return localStorage.getItem('kavach_ai_theme') === 'dark' ? 'dark' : 'light';
+      return localStorage.getItem('kavach_ai_theme') === 'light' ? 'light' : 'dark';
     } catch {
-      return 'light';
+      return 'dark';
     }
   });
 
@@ -94,8 +94,8 @@ export function AppShell({
     {
       to: '/mesh',
       label: 'Offline Mesh',
-      icon: <Radio size={16} />,
-      pill: bleConnected ? 'BLE' : autoMeshEnabled ? 'AUTO' : undefined
+      icon: isCoordinatorAuthed ? <Radio size={16} /> : <Lock size={16} />,
+      pill: isCoordinatorAuthed ? (bleConnected ? 'BLE' : autoMeshEnabled ? 'AUTO' : undefined) : undefined
     }
   ];
 

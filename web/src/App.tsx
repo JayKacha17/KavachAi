@@ -489,83 +489,93 @@ export default function App() {
         <Route
           path="/mesh"
           element={
-            <MeshPage
-              nodes={nodes}
-              hopEvents={hopEvents}
-              packets={packets}
-              logs={logs}
-              bleConnected={bleConnected}
-              bleName={bleName}
-              bleError={bleError}
-              bleTelemetry={bleTelemetry}
-              wifiStatus={wifiStatus}
-              autoMeshEnabled={autoMeshEnabled}
-              autoQueueCount={autoQueue.length}
-              lastAutoRelayAt={lastAutoRelayAt}
-              onToggleAutoMesh={() => {
-                setAutoMeshEnabled((v) => !v);
-                notify(!autoMeshEnabled ? 'Automated offline mesh relay enabled.' : 'Automated offline mesh relay paused.');
-              }}
-              onToggleNode={(id) => {
-                setNodes((prev) => {
-                  const next = prev.map((n) => (n.id === id ? { ...n, online: !n.online } : n));
-                  const restored = next.find((n) => n.id === id && n.online);
-                  // Auto-flush store-and-forward queue when an offline area reconnects
-                  if (autoMeshEnabled && restored && autoQueue.length > 0) {
-                    const latest = autoQueue[autoQueue.length - 1];
-                    const sim = simulateDynamicFlood(next, { ...latest, id: makeId('afl') }, 'CENTER');
-                    setHopEvents(sim.events);
-                    setLastAutoRelayAt(Date.now());
-                    setAutoQueue([]);
-                    notify(`${id} reconnected — auto-delivered ${autoQueue.length} buffered alert(s).`);
-                    return sim.nodes;
+            coordSession ? (
+              <MeshPage
+                nodes={nodes}
+                hopEvents={hopEvents}
+                packets={packets}
+                logs={logs}
+                bleConnected={bleConnected}
+                bleName={bleName}
+                bleError={bleError}
+                bleTelemetry={bleTelemetry}
+                wifiStatus={wifiStatus}
+                autoMeshEnabled={autoMeshEnabled}
+                autoQueueCount={autoQueue.length}
+                lastAutoRelayAt={lastAutoRelayAt}
+                onToggleAutoMesh={() => {
+                  setAutoMeshEnabled((v) => !v);
+                  notify(!autoMeshEnabled ? 'Automated offline mesh relay enabled.' : 'Automated offline mesh relay paused.');
+                }}
+                onToggleNode={(id) => {
+                  setNodes((prev) => {
+                    const next = prev.map((n) => (n.id === id ? { ...n, online: !n.online } : n));
+                    const restored = next.find((n) => n.id === id && n.online);
+                    // Auto-flush store-and-forward queue when an offline area reconnects
+                    if (autoMeshEnabled && restored && autoQueue.length > 0) {
+                      const latest = autoQueue[autoQueue.length - 1];
+                      const sim = simulateDynamicFlood(next, { ...latest, id: makeId('afl') }, 'CENTER');
+                      setHopEvents(sim.events);
+                      setLastAutoRelayAt(Date.now());
+                      setAutoQueue([]);
+                      notify(`${id} reconnected — auto-delivered ${autoQueue.length} buffered alert(s).`);
+                      return sim.nodes;
+                    }
+                    return next;
+                  });
+                }}
+                onSimulateFlood={() => {
+                  const target = packets[0];
+                  if (!target) {
+                    notify('Publish a verified alert in Approval Gate first to simulate relay.');
+                    return;
                   }
-                  return next;
-                });
-              }}
-              onSimulateFlood={() => {
-                const target = packets[0];
-                if (!target) {
-                  notify('Publish a verified alert in Approval Gate first to simulate relay.');
-                  return;
-                }
-                const sim = simulateDynamicFlood(nodes, { ...target, id: makeId('sim') }, 'CENTER');
-                setNodes(sim.nodes);
-                setHopEvents(sim.events);
-                notify(`Simulated relay across ${sim.reached}/${nodes.length} areas.`);
-              }}
-              onConnectBle={async () => {
-                setBleError(null);
-                try {
-                  const name = await connectBleNode(
-                    coord.pubHex,
-                    (p) => notify(ingestVerifiedPacket(p)),
-                    setBleTelemetry,
-                    () => { setBleConnected(false); setBleName(null); }
-                  );
-                  setBleConnected(true);
-                  setBleName(name);
-                  notify(`Paired ${name} via Web Bluetooth.`);
-                } catch (e) {
-                  setBleError(e instanceof Error ? e.message : 'Cancelled');
-                }
-              }}
-              onDisconnectBle={() => { disconnectBleNode(); setBleConnected(false); setBleName(null); }}
-              onSyncWifi={async () => {
-                const res = await syncWifiHub(packets[0] ?? null, coord.pubHex);
-                if (!res.ok) {
-                  setWifiStatus('Unreachable (join KavachMesh-Node-01 SSID)');
-                  return;
-                }
-                res.packets.forEach((p) => ingestVerifiedPacket(p));
-                setWifiStatus(`Synced ${res.packets.length} packet(s).`);
-              }}
-              onDecodeRaw={(raw) => {
-                const d = decodeWire(raw, coord.pubHex, 'QR_MULE');
-                return d ? ingestVerifiedPacket(d) : 'Invalid wire packet JSON.';
-              }}
-              onShowQr={setQrPacket}
-            />
+                  const sim = simulateDynamicFlood(nodes, { ...target, id: makeId('sim') }, 'CENTER');
+                  setNodes(sim.nodes);
+                  setHopEvents(sim.events);
+                  notify(`Simulated relay across ${sim.reached}/${nodes.length} areas.`);
+                }}
+                onConnectBle={async () => {
+                  setBleError(null);
+                  try {
+                    const name = await connectBleNode(
+                      coord.pubHex,
+                      (p) => notify(ingestVerifiedPacket(p)),
+                      setBleTelemetry,
+                      () => { setBleConnected(false); setBleName(null); }
+                    );
+                    setBleConnected(true);
+                    setBleName(name);
+                    notify(`Paired ${name} via Web Bluetooth.`);
+                  } catch (e) {
+                    setBleError(e instanceof Error ? e.message : 'Cancelled');
+                  }
+                }}
+                onDisconnectBle={() => { disconnectBleNode(); setBleConnected(false); setBleName(null); }}
+                onSyncWifi={async () => {
+                  const res = await syncWifiHub(packets[0] ?? null, coord.pubHex);
+                  if (!res.ok) {
+                    setWifiStatus('Unreachable (join KavachMesh-Node-01 SSID)');
+                    return;
+                  }
+                  res.packets.forEach((p) => ingestVerifiedPacket(p));
+                  setWifiStatus(`Synced ${res.packets.length} packet(s).`);
+                }}
+                onDecodeRaw={(raw) => {
+                  const d = decodeWire(raw, coord.pubHex, 'QR_MULE');
+                  return d ? ingestVerifiedPacket(d) : 'Invalid wire packet JSON.';
+                }}
+                onShowQr={setQrPacket}
+              />
+            ) : (
+              <CoordinatorLogin
+                onSuccess={(sess) => {
+                  setCoordSession(sess);
+                  void refreshIndiaData();
+                  notify(`Signed in as ${sess.userId}. Gov Portal & Offline Mesh unlocked.`);
+                }}
+              />
+            )
           }
         />
         <Route path="*" element={<Navigate to="/" replace />} />

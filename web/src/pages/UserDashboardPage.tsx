@@ -11,6 +11,7 @@ const DESTINATIONS = [
     title: 'Alerts & Climate Status',
     description: 'Check active nearby alerts, safe-zone directions, 7-day climate forecast, and sky events.',
     icon: ShieldAlert,
+    accent: 'var(--emerald)',
     action: 'Open Alerts',
     locked: false
   },
@@ -19,16 +20,18 @@ const DESTINATIONS = [
     title: 'All-India Gov Portal',
     description: 'Restricted coordinator area for nationwide risk probabilities, patterns, and alert approval.',
     icon: Landmark,
+    accent: 'var(--amber)',
     action: 'Coordinator Login',
     locked: true
   },
   {
     to: '/mesh',
     title: 'Offline Mesh',
-    description: 'View automated offline relay status, BLE nodes, local Wi-Fi hub sync, and QR transfer tools.',
+    description: 'Restricted coordinator tools for automated offline relay, BLE nodes, Wi-Fi hub sync, and QR transfer.',
     icon: Radio,
-    action: 'Open Mesh',
-    locked: false
+    accent: 'var(--cyan)',
+    action: 'Coordinator Login',
+    locked: true
   }
 ] as const;
 
@@ -53,9 +56,10 @@ export function UserDashboardPage({ isCoordinatorAuthed }: UserDashboardPageProp
               key={item.to}
               to={item.to}
               className="dashboard-tile"
+              style={{ ['--tile-accent' as string]: item.accent }}
             >
               <div className="dashboard-tile-top">
-                <div className="dashboard-icon">
+                <div className="dashboard-icon" style={{ color: item.accent }}>
                   <Icon size={22} />
                 </div>
                 {showLock && (
@@ -66,7 +70,7 @@ export function UserDashboardPage({ isCoordinatorAuthed }: UserDashboardPageProp
               </div>
               <h2 className="dashboard-tile-title">{item.title}</h2>
               <p className="dashboard-tile-desc">{item.description}</p>
-              <div className="dashboard-tile-cta">
+              <div className="dashboard-tile-cta" style={{ color: item.accent }}>
                 <span>{item.locked && isCoordinatorAuthed ? 'Open Portal' : item.action}</span>
                 <ArrowRight size={15} />
               </div>
